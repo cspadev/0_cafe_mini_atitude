@@ -1,6 +1,6 @@
 {
   "gameId": "0_cafe_mini_atitude",
-  "placeholderInIframe": true,
+  "placeholderInIframe": false,
   "placeholder": {
     "name": "Rizikový profil",
     "teaser": "Zjisti, jak moc rád riskuješ.",

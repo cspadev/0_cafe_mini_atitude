@@ -10,7 +10,7 @@ const originalParent = Object.getOwnPropertyDescriptor(window, "parent");
 
 afterEach(() => {
   cleanup();
-  config.placeholderInIframe = true;
+  config.placeholderInIframe = false;
   if (originalParent) Object.defineProperty(window, "parent", originalParent);
 });
 
@@ -20,16 +20,16 @@ describe("Game entry", () => {
     expect(await screen.findByText("Full game")).toBeInTheDocument();
   });
 
-  it("shows the placeholder in an iframe by default", async () => {
+  it("starts the game in an iframe by default", async () => {
     Object.defineProperty(window, "parent", { configurable: true, value: {} });
     render(<GameEntry />);
-    expect(await screen.findByText("Placeholder")).toBeInTheDocument();
+    expect(await screen.findByText("Full game")).toBeInTheDocument();
   });
 
-  it("starts the game in an iframe when the flag is off", async () => {
+  it("shows the placeholder in an iframe only when enabled", async () => {
     Object.defineProperty(window, "parent", { configurable: true, value: {} });
-    config.placeholderInIframe = false;
+    config.placeholderInIframe = true;
     render(<GameEntry />);
-    await waitFor(() => expect(screen.getByText("Full game")).toBeInTheDocument());
+    expect(await screen.findByText("Placeholder")).toBeInTheDocument();
   });
 });
