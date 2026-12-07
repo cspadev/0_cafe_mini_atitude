@@ -98,7 +98,7 @@
       "motto": "Kdo neriskuje, nevyhraje." }
   ],
   "quiz": {
-    "timeSec": 13,
+    "timeSec": 15,
     "count": 5,
     "questions": [
       { "id": 1, "text": "Jdeš na výlet a předpověď hlásí možnost deště.", "answers": ["Vezmu si deštník.", "Ráno se podívám na radar.", "Neřeším to."] },
