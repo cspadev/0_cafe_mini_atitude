@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUTTON_IDS } from "@/model/config";
+import { BUTTON_IDS, config } from "@/model/config";
 import { payoffV3, payoffV3Points, payoutRow, stats, wheelSegment, wheelValues } from "@/model/payoffs";
 import { balancedStars } from "@/model/sequence";
 import { mulberry32 } from "@/model/rng";
@@ -11,24 +11,32 @@ import { buildOutput } from "@/model/output";
 const ch = (level: number, stars: number): Choice => ({ round: 1, button: BUTTON_IDS[level]!, level, stars, points: 0, total: 0, reactionMs: 1 });
 
 describe("variant 3", () => {
-  it("Vrchol resets to zero on no suns and pays 81 on three suns", () => {
+  it("Vrchol resets to zero on no suns and pays 100 on three suns", () => {
     expect(payoffV3Points("vrchol", 0, 100)).toBe(-100);
     expect(payoffV3Points("vrchol", 0, 0)).toBe(0);
-    expect(payoffV3Points("vrchol", 3, 100)).toBe(81);
-    expect(payoffV3Points("prilezitost", 0, 100)).toBe(-24);
+    expect(payoffV3Points("vrchol", 3, 100)).toBe(100);
+    expect(payoffV3Points("prilezitost", 0, 100)).toBe(-26);
+    expect(Math.max(...wheelValues("prilezitost"))).toBe(50);
   });
-  it("all buttons have mean exactly 6.0", () => {
-    for (const id of BUTTON_IDS) expect(stats(payoutRow(3, id, "B")).mean).toBe(6);
+  it("Jistota and Prilezitost have mean exactly 6.0", () => {
+    for (const id of ["jistota", "prilezitost"] as const) {
+      expect(stats(payoutRow(3, id, "B")).mean).toBe(6);
+      const values = wheelValues(id);
+      expect(values.reduce((sum, value) => sum + value, 0) / values.length).toBe(6);
+    }
   });
-  it("wheels have mean 6 and the drawn segment pays the drawn stars", () => {
+  it("wheel segments match the drawn stars, with two +100 and two reset segments on Vrchol", () => {
     for (const id of BUTTON_IDS) {
       const v = wheelValues(id);
-      expect(v.reduce((a, b) => a + b, 0) / v.length).toBe(6);
       for (let stars = 0; stars < 4; stars++) {
-        const seg = wheelSegment(stars, mulberry32(stars + 1));
+        const seg = wheelSegment(stars, mulberry32(stars + 1), id);
         expect(v[seg]).toBe(payoffV3(id, stars));
       }
     }
+    expect(wheelValues("vrchol").filter((value) => value === 100)).toHaveLength(2);
+    expect(config.variant3.wheelLayouts.vrchol.filter((stars) => stars === 0)).toHaveLength(2);
+    expect(config.variant3.wheelLayouts.vrchol.filter((stars) => stars === 3)).toHaveLength(2);
+    expect(config.variant3.wheelLayouts.jistota).toEqual([3, 1, 2, 0, 2, 1, 2, 1]);
   });
   it("balanced blocks 1:3:3:1, no run > 3, first not 3, deterministic", () => {
     for (let seed = 1; seed < 200; seed++) {
@@ -82,7 +90,7 @@ describe("quiz", () => {
 describe("payload", () => {
   it("works without payload", () => {
     const r = parsePayload(undefined);
-    expect(r.ok).toBe(true);
+    expect(r.ok && r.settings.variant).toBe(3);
   });
   it("invalid values fall back, wrong shape errors", () => {
     const r = parsePayload({ variant: 3, rounds: 500, seed: 1 });

@@ -14,7 +14,7 @@ export type GameConfig = {
   gameId: string;
   placeholderInIframe: boolean;
   placeholder: { name: string; teaser: string; topic: string; expected: string; version: string };
-  defaultVariant: Variant | null;
+  defaultVariant: Variant;
   startPoints: number;
   shuffleButtons: boolean;
   hintAfterSec: number;
@@ -26,10 +26,10 @@ export type GameConfig = {
   variant2: { rounds: number; scenario: Scenario; scenarios: Record<Scenario, Record<ButtonId, number[]>> };
   variant3: {
     rounds: number; pickSeconds: { first: number; next: number }; maxRun: number; spinMs: number;
-    /** Suns (0..3) assigned to each wheel segment, clockwise from the top. */
-    wheelLayout: number[];
+    /** Suns (0..3) assigned to each wheel's segments, clockwise from the top. */
+    wheelLayouts: Record<ButtonId, number[]>;
     reset: { button: ButtonId; stars: number };
-    linear: Record<ButtonId, { base: number; rate: number }>;
+    payouts: Record<ButtonId, number[]>;
   };
   effects: { bigWin: number; bigLoss: number };
   scoring: {

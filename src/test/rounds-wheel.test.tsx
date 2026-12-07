@@ -12,9 +12,14 @@ afterEach(() => {
 
 it("clearly marks the Vrchol reset segment in dark red", () => {
   const { container } = render(<Wheel id="vrchol" />);
-  expect(screen.getByText("NA 0")).toHaveAttribute("fill", "var(--destructive-foreground)");
-  expect(container.querySelectorAll("path")[3]).toHaveAttribute("fill", "var(--destructive)");
-  expect(screen.getByText("+81")).toBeInTheDocument();
+  expect(screen.getAllByText("NA 0")).toHaveLength(2);
+  expect(screen.getAllByText("NA 0")[0]).toHaveAttribute("fill", "var(--destructive-foreground)");
+  const segments = [...container.querySelectorAll("path")].slice(0, 8);
+  expect(segments.filter((path) => path.getAttribute("fill") === "var(--destructive)")).toHaveLength(2);
+  expect(segments.filter((path) => path.getAttribute("fill") === "var(--sun-glow)")).toHaveLength(2);
+  expect(segments.filter((path) => path.getAttribute("fill") === "var(--sun)")).toHaveLength(2);
+  expect(screen.getAllByText("+50")).toHaveLength(2);
+  expect(screen.getAllByText("+100")).toHaveLength(2);
 });
 
 it("keeps a wheel at its landing angle between rounds and spins forward again", async () => {

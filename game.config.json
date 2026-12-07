@@ -8,7 +8,7 @@
     "expected": "",
     "version": "0.1.0-placeholder"
   },
-  "defaultVariant": null,
+  "defaultVariant": 3,
   "startPoints": 100,
   "shuffleButtons": false,
   "hintAfterSec": 10,
@@ -42,12 +42,16 @@
     "pickSeconds": { "first": 15, "next": 5 },
     "maxRun": 3,
     "spinMs": 1800,
-    "wheelLayout": [3, 1, 2, 0, 2, 1, 2, 1],
+    "wheelLayouts": {
+      "jistota": [3, 1, 2, 0, 2, 1, 2, 1],
+      "prilezitost": [3, 1, 2, 0, 2, 1, 2, 1],
+      "vrchol": [3, 1, 0, 2, 0, 1, 2, 3]
+    },
     "reset": { "button": "vrchol", "stars": 0 },
-    "linear": {
-      "jistota": { "base": 0, "rate": 4 },
-      "prilezitost": { "base": -24, "rate": 20 },
-      "vrchol": { "base": -60, "rate": 50 }
+    "payouts": {
+      "jistota": [0, 4, 8, 12],
+      "prilezitost": [-26, -4, 12, 50],
+      "vrchol": [-50, 0, 50, 100]
     }
   },
   "effects": { "bigWin": 50, "bigLoss": -40 },

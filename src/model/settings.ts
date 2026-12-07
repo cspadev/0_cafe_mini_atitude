@@ -2,7 +2,7 @@ import { config, type GameConfig, type Scenario, type Variant } from "./config";
 import { randomSeed } from "./rng";
 
 export type Settings = {
-  variant: Variant | null;
+  variant: Variant;
   rounds: number;
   attempts: number;
   attemptSeconds: number;
@@ -23,7 +23,7 @@ export function parsePayload(payload: unknown, cfg: GameConfig = config, makeSee
     return { ok: false, message: "payload must be an object" };
   }
   const p = (payload ?? {}) as Record<string, unknown>;
-  const variant = (intIn(p["variant"], 1, 3) ?? cfg.defaultVariant ?? null) as Variant | null;
+  const variant = (intIn(p["variant"], 1, 3) ?? cfg.defaultVariant) as Variant;
   const seed = typeof p["seed"] === "number" && Number.isInteger(p["seed"]) ? (p["seed"] as number) : makeSeed();
   const scenario = p["scenario"] === "A" || p["scenario"] === "B" ? (p["scenario"] as Scenario) : cfg.variant2.scenario;
   return {
@@ -42,7 +42,7 @@ export function parsePayload(payload: unknown, cfg: GameConfig = config, makeSee
   };
 }
 
-export function resolveRounds(variant: Variant | null, raw: unknown, cfg: GameConfig = config) {
+export function resolveRounds(variant: Variant, raw: unknown, cfg: GameConfig = config) {
   const r = intIn(raw, 4, 48);
   if (variant === 3) return cfg.variant3.rounds;
   return r ?? cfg.variant2.rounds;

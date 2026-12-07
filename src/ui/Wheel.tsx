@@ -11,9 +11,10 @@ function pt(deg: number, r: number) {
   return `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
 }
 
-function segmentFill(v: number) {
+function segmentFill(v: number, id: ButtonId) {
   if (v < 0) return "color-mix(in oklch, var(--destructive) 55%, white)";
   if (v === 0) return "var(--cloud-bg)";
+  if (id === "vrchol" && v === config.effects.bigWin) return "var(--sun-glow)";
   return v >= config.effects.bigWin ? "var(--sun)" : "var(--sun-glow)";
 }
 
@@ -22,6 +23,7 @@ type WheelProps = { id: ButtonId; rotation?: number; spinMs?: number; labels?: b
 /** One wheel of fortune; rotation is cumulative degrees (clockwise). Only the disc rotates. */
 export function Wheel({ id, rotation = 0, spinMs = 0, labels = true, winIndex, className = "" }: WheelProps) {
   const values = wheelValues(id);
+  const layout = config.variant3.wheelLayouts[id];
   const step = 360 / values.length;
   return (
     <div className={`relative ${className}`} role="img" aria-label={`Kotouč: ${config.buttons[id].label}`}>
@@ -34,7 +36,7 @@ export function Wheel({ id, rotation = 0, spinMs = 0, labels = true, winIndex, c
             <path
               key={i}
               d={`M0 0 L${pt(i * step, R)} A${R} ${R} 0 0 1 ${pt((i + 1) * step, R)} Z`}
-              fill={isResetV3(id, config.variant3.wheelLayout[i]!) ? "var(--destructive)" : segmentFill(v)}
+              fill={isResetV3(id, layout[i]!) ? "var(--destructive)" : segmentFill(v, id)}
               stroke={i === winIndex ? "var(--foreground)" : "var(--card)"}
               strokeWidth={i === winIndex ? 4 : 2}
               strokeLinejoin="round"
@@ -46,11 +48,11 @@ export function Wheel({ id, rotation = 0, spinMs = 0, labels = true, winIndex, c
               transform={`rotate(${(i + 0.5) * step}) translate(0 -62)`}
               textAnchor="middle"
               dominantBaseline="middle"
-              fontSize={isResetV3(id, config.variant3.wheelLayout[i]!) ? "15" : "17"}
+              fontSize={isResetV3(id, layout[i]!) ? "15" : "17"}
               fontWeight="800"
-              fill={isResetV3(id, config.variant3.wheelLayout[i]!) ? "var(--destructive-foreground)" : "var(--foreground)"}
+              fill={isResetV3(id, layout[i]!) ? "var(--destructive-foreground)" : "var(--foreground)"}
             >
-              {isResetV3(id, config.variant3.wheelLayout[i]!) ? "NA 0" : fmt(v)}
+              {isResetV3(id, layout[i]!) ? "NA 0" : fmt(v)}
             </text>
           ))}
         </svg>

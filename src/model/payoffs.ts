@@ -17,8 +17,7 @@ export function payoffV2(button: ButtonId, stars: number, scenario: Scenario, cf
 }
 
 export function payoffV3(button: ButtonId, stars: number, cfg: GameConfig = config) {
-  const l = cfg.variant3.linear[button];
-  return l.base + l.rate * stars;
+  return cfg.variant3.payouts[button][stars] ?? 0;
 }
 
 export function isResetV3(button: ButtonId, stars: number, cfg: GameConfig = config) {
@@ -38,12 +37,12 @@ const BINOM = [1 / 8, 3 / 8, 3 / 8, 1 / 8];
 
 /** Variant 3: points on each segment of a button's wheel. */
 export function wheelValues(button: ButtonId, cfg: GameConfig = config): number[] {
-  return cfg.variant3.wheelLayout.map((s) => payoffV3(button, s, cfg));
+  return cfg.variant3.wheelLayouts[button].map((s) => payoffV3(button, s, cfg));
 }
 
-/** Variant 3: segment index (shared by all wheels) matching the drawn number of suns. */
-export function wheelSegment(stars: number, rng: () => number, cfg: GameConfig = config): number {
-  const idx = cfg.variant3.wheelLayout.flatMap((s, i) => (s === stars ? [i] : []));
+/** Variant 3: segment index on the selected wheel matching the drawn number of suns. */
+export function wheelSegment(stars: number, rng: () => number, button: ButtonId, cfg: GameConfig = config): number {
+  const idx = cfg.variant3.wheelLayouts[button].flatMap((s, i) => (s === stars ? [i] : []));
   return idx[Math.floor(rng() * idx.length)]!;
 }
 

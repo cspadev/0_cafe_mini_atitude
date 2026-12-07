@@ -11,13 +11,12 @@ import { Confirm } from "@/ui/Confirm";
 import { Summary } from "@/ui/Summary";
 import { setMuted, unlockAudio } from "@/ui/sound";
 import { Intro } from "./Intro";
-import { VariantMenu } from "./VariantMenu";
 import { Transition } from "./Transition";
 import { Quiz } from "./Quiz";
 import { Variant1 } from "./variants/Variant1";
 import { RoundsVariant } from "./variants/RoundsVariant";
 
-type Phase = "loading" | "error" | "menu" | "intro" | "part1" | "trans1" | "quiz" | "trans2" | "summary";
+type Phase = "loading" | "error" | "intro" | "part1" | "trans1" | "quiz" | "trans2" | "summary";
 type Proto = typeof import("./minihra-protokol");
 
 type Run = {
@@ -33,7 +32,6 @@ export function Game() {
   const [confirm, setConfirm] = useState(false);
   const [muted, setMute] = useState(false);
   const proto = useRef<Proto | null>(null);
-  const pending = useRef<Settings | null>(null);
   const run = useRef<Run | null>(null);
 
   const startRun = (s: Settings, variant: Variant, rawRounds: unknown) => {
@@ -60,8 +58,7 @@ export function Game() {
           setConfirm(false);
           if (!r.ok) { m.fail("INVALID_PAYLOAD", r.message); setPhase("error"); return; }
           rawRounds.current = r.rawRounds;
-          if (r.settings.variant === null) { pending.current = r.settings; run.current = null; setPhase("menu"); }
-          else startRun(r.settings, r.settings.variant, r.rawRounds);
+          startRun(r.settings, r.settings.variant, r.rawRounds);
         } catch (e) {
           m.fail("INTERNAL", String(e));
           setPhase("error");
@@ -92,7 +89,6 @@ export function Game() {
     switch (phase) {
       case "loading": return <p className="my-auto text-center text-xl font-bold">{config.texts["loading"]}</p>;
       case "error": return <p className="my-auto text-center text-xl font-bold">{config.texts["loadError"]}</p>;
-      case "menu": return <VariantMenu onPick={(v) => pending.current && startRun(pending.current, v, rawRounds.current)} />;
       case "intro": return r && <Intro key={runId} variant={r.settings.variant} settings={r.settings} onPlay={() => setPhase("part1")} />;
       case "part1": {
         if (!r) return null;

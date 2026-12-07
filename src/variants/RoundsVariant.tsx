@@ -26,9 +26,13 @@ export function RoundsVariant({ variant, rounds, startPoints, scenario, rng, ord
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  // Wheel segment per round; every wheel lands on the same index, so the stars stay the same.
+  // Match each wheel's segment layout to the drawn number of suns.
   const segments = useMemo(
-    () => (variant === 3 ? draws.map((d) => wheelSegment(d.stars, rng)) : []),
+    () => variant === 3 ? {
+      jistota: draws.map((d) => wheelSegment(d.stars, rng, "jistota")),
+      prilezitost: draws.map((d) => wheelSegment(d.stars, rng, "prilezitost")),
+      vrchol: draws.map((d) => wheelSegment(d.stars, rng, "vrchol")),
+    } : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
@@ -77,8 +81,8 @@ export function RoundsVariant({ variant, rounds, startPoints, scenario, rng, ord
     const points = variant === 2 ? payoffV2(id, d.stars, scenario) : payoffV3Points(id, d.stars, total);
     setBusy(true);
     if (variant === 3) {
-      const seg = segments[round]!;
-      const segDeg = 360 / config.variant3.wheelLayout.length;
+      const seg = segments![id][round]!;
+      const segDeg = 360 / config.variant3.wheelLayouts[id].length;
       const jitter = (Math.random() - 0.5) * segDeg * 0.6;
       const previous = rotations[id];
       const destination = -(seg + 0.5) * segDeg + jitter;
@@ -117,7 +121,7 @@ export function RoundsVariant({ variant, rounds, startPoints, scenario, rng, ord
   useChoiceKeys(order, !busy, pick);
 
   const payouts = Object.fromEntries(
-    BUTTON_IDS.map((id) => [id, <PayoutGrid key={id} row={payoutRow(variant, id, scenario)} wheel={false} />]),
+    BUTTON_IDS.map((id) => [id, <PayoutGrid key={id} id={id} row={payoutRow(variant, id, scenario)} wheel={false} />]),
   ) as Record<ButtonId, React.ReactNode>;
 
   const timing = variant === 3 && !busy;
@@ -149,10 +153,10 @@ export function RoundsVariant({ variant, rounds, startPoints, scenario, rng, ord
   );
 }
 
-function PayoutGrid({ row, wheel }: { row: number[]; wheel: boolean }) {
+function PayoutGrid({ id, row, wheel }: { id: ButtonId; row: number[]; wheel: boolean }) {
   if (wheel) {
-    // Segments per value on the wheel (wheelLayout counts of 0..3 suns).
-    const counts = [0, 1, 2, 3].map((s) => config.variant3.wheelLayout.filter((x) => x === s).length);
+    // Segments per value on this wheel (wheel layout counts of 0..3 suns).
+    const counts = [0, 1, 2, 3].map((s) => config.variant3.wheelLayouts[id].filter((x) => x === s).length);
     return (
       <span className="mt-1 grid grid-cols-4 gap-1 text-xs">
         {[0, 1, 2, 3].map((s) => (
